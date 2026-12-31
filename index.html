@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الوكلاء الذكيين</title>
+<meta name="claude:search" content="اختبار تفاعلي باللغة العربية عن أساسيات بناء الوكلاء الذكيين وأنماط سير العمل. يجيب المتدرب عن أسئلة اختيار من متعدد، ويرى التصحيح والشرح فوراً، ثم نتيجته النهائية مع إمكانية الإعادة. يشبه اختبارات التقييم بعد الدورات التدريبية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#eef2ff);--soft:light-dark(#eef2ff,#141a2e);--acc:#1240e0;--ok:light-dark(#0b7a43,#4ade80);--bad:light-dark(#c0262d,#f87171);--line:light-dark(#d6dcf0,#2a3250)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Cairo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:28px 16px 34px}
+.w{max-width:760px;margin:0 auto;padding:0 16px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 8px;font-weight:800}
+header p{margin:0;opacity:.9}
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:20px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+main{padding:28px 0 60px}
+.meta{color:light-dark(#4a5578,#9aa6cc);font-size:15px;margin-bottom:6px}
+h2{font-size:clamp(21px,4vw,26px);line-height:1.4;margin:0 0 18px}
+.opts{display:grid;gap:12px}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:12px}
+.opt{text-align:start;padding:12px 16px;background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f6ee,#0f2a1c)}
+.opt.bad{border-color:var(--bad);background:light-dark(#fdeaea,#2e1214)}
+.opt:disabled{cursor:default}
+.why{margin-top:18px;padding:14px 16px;border-inline-start:4px solid var(--acc);background:var(--soft);border-radius:8px}
+.go{margin-top:20px;background:var(--acc);color:#fff;border:0;padding:10px 28px;font-weight:600}
+.score{font-size:clamp(56px,14vw,96px);font-weight:800;color:var(--acc);line-height:1}
+.note{font-size:14px;color:light-dark(#4a5578,#9aa6cc);margin-top:30px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<header><div class="w"><h1>اختبار الوكلاء الذكيين</h1><p>ثمانية أسئلة عن أساسيات بناء الوكلاء وأنماط سير العمل</p><div class="bar"><i id="pb"></i></div></div></header>
+<main class="w" id="app"></main>
+<div class="w note">مبني على مقال Anthropic «Building effective agents».</div>
+<script>
+{
+const Q=[
+["ما الفرق الجوهري بين سير العمل (Workflow) والوكيل (Agent)؟",["سير العمل أسرع دائماً من الوكيل","في سير العمل تُحدَّد الخطوات مسبقاً بالكود، وفي الوكيل يقرر النموذج خطواته بنفسه","الوكيل لا يستخدم أدوات، وسير العمل يستخدمها","لا يوجد فرق، هما اسمان لشيء واحد"],1,"سير العمل مسار مكتوب مسبقاً، أما الوكيل فيقرر النموذج فيه الخطوات والأدوات أثناء العمل."],
+["ما القاعدة الذهبية عند بناء تطبيق بالذكاء الاصطناعي؟",["ابدأ بوكيل كامل ثم بسّطه","استخدم أكبر Framework متاح","ابدأ بأبسط حل، ولا تزد التعقيد إلا عند الحاجة","اجعل كل خطوة يقررها النموذج"],2,"البساطة أولاً: استدعاء واحد محسّن قد يكفي، والتعقيد يأتي فقط إذا أثبت القياس فائدته."],
+["ما القدرات الثلاث التي تجعل النموذج «معزَّزاً» (Augmented LLM)؟",["الاسترجاع والأدوات والذاكرة","الترجمة والتلخيص والكتابة","الصوت والصورة والفيديو","السرعة والدقة والتكلفة"],0,"الاسترجاع (Retrieval) والأدوات (Tools) والذاكرة (Memory) هي حجر الأساس لكل الأنظمة الوكيلة."],
+["متى يناسب نمط «سلسلة الأوامر» (Prompt chaining)؟",["عندما لا يمكن توقع خطوات المهمة","عندما تنقسم المهمة بوضوح إلى خطوات فرعية ثابتة","عندما نحتاج عدة آراء على السؤال نفسه","عندما نريد أسرع استجابة ممكنة"],1,"السلسلة تضحي ببعض السرعة مقابل دقة أعلى، وتناسب المهام المقسمة إلى خطوات معروفة."],
+["في نمط «التوجيه» (Routing)، ما أول ما يحدث للمدخل؟",["يُرسل إلى كل المسارات معاً","يُصنَّف ثم يُوجَّه إلى مسار متخصص","يُرفض إن كان طويلاً","يُلخَّص ثم يُحذف"],1,"يُصنَّف المدخل أولاً، ثم يذهب إلى المسار والأوامر المناسبة له، مثل إرسال الأسئلة السهلة إلى نموذج صغير."],
+["ما الذي يميز نمط «المنسّق والعمّال» (Orchestrator-workers) عن «التوازي»؟",["المنسّق يقرر المهام الفرعية أثناء التشغيل حسب المدخل","العمّال يعملون واحداً بعد الآخر","لا يستخدم أي نموذج لغوي","المهام الفرعية محددة مسبقاً دائماً"],0,"في التوازي تكون الأجزاء معروفة مسبقاً، أما المنسّق فيقسم المهمة ديناميكياً حسب كل مدخل."],
+["لماذا يُنصح باختبار الوكلاء في بيئة معزولة (Sandbox)؟",["لأنها أرخص في التشغيل","لأن الأخطاء قد تتراكم من خطوة إلى أخرى، والبيئة المعزولة تمنع أثرها على الأنظمة الحقيقية","لأن الوكلاء لا يعملون إلا فيها","لأنها تجعل النموذج أذكى"],1,"الوكيل يعمل جولات كثيرة باستقلالية، فخطأ صغير قد يكبر، والاختبار المعزول مع حواجز أمان يقلل المخاطر."],
+["ما المبادئ الثلاثة التي تتبعها Anthropic عند بناء الوكلاء؟",["السرعة والقوة والانتشار","البساطة والشفافية وتصميم واجهة الأدوات بعناية","التعقيد والتخصيص والأتمتة الكاملة","التكلفة المنخفضة والنموذج الأكبر والذاكرة الطويلة"],1,"البساطة، وإظهار خطوات التخطيط بوضوح، وتوثيق الأدوات واختبارها جيداً."]
+];
+let i=0,score=0,done=false;
+const app=document.getElementById('app'),pb=document.getElementById('pb');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(){
+  pb.style.width=(i/Q.length*100)+'%';
+  if(i>=Q.length){
+    const pct=Math.round(score/Q.length*100);
+    const msg=pct>=88?'ممتاز، فهمك للأساسيات قوي.':pct>=63?'جيد، راجع الأسئلة التي أخطأت فيها.':'تحتاج مراجعة المقال مرة أخرى، ثم أعد المحاولة.';
+    app.innerHTML=`<p class="meta">النتيجة النهائية</p><div class="score">${score} / ${Q.length}</div><h2 style="margin-top:14px">${msg}</h2><button class="go" id="again">أعد الاختبار</button>`;
+    document.getElementById('again').onclick=()=>{i=0;score=0;show()};
+    return;
+  }
+  const [q,o]=Q[i];done=false;
+  app.innerHTML=`<p class="meta">السؤال ${i+1} من ${Q.length}</p><h2>${esc(q)}</h2><div class="opts">${o.map((t,k)=>`<button class="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div><div id="fb"></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+  if(done)return;done=true;
+  const [,o,a,w]=Q[i];
+  if(k===a)score++;
+  app.querySelectorAll('.opt').forEach((b,n)=>{b.disabled=true;if(n===a)b.classList.add('ok');else if(n===k)b.classList.add('bad')});
+  document.getElementById('fb').innerHTML=`<div class="why"><strong>${k===a?'إجابة صحيحة.':'إجابة غير صحيحة.'}</strong> ${esc(w)}</div><button class="go" id="next">${i+1<Q.length?'السؤال التالي':'عرض النتيجة'}</button>`;
+  const n=document.getElementById('next');n.focus();n.onclick=()=>{i++;show()};
+}
+show();
+}
+</script></body></html>
